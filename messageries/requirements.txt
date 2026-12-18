@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+sqlmodel
+pymysql
+pydantic-settings
+pika
+python-jose[cryptography]
+pytest
+httpx
