@@ -1,5 +1,5 @@
 from database import get_connexion
-
+from models.client_models import ClientCreate, ClientUpdate
 
 def read_all_client():
     conn = get_connexion()
@@ -23,12 +23,12 @@ def read_client(id_client: int):
     return client
 
 
-def create_client(nom: str, email: str, password_hash: str):
+def create_client(data: ClientCreate, password_hash: str):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
         "INSERT INTO client (nom, email, password_hash) VALUES (%s, %s, %s)",
-        (nom, email, password_hash),
+        (data.nom, data.email, password_hash),
     )
     conn.commit()
     new_id = cursor.lastrowid
@@ -37,15 +37,15 @@ def create_client(nom: str, email: str, password_hash: str):
     return new_id
 
 
-def update_client(id_client: int, nom: str, email: str):
+def update_client(id_client: int, data: ClientUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
         "UPDATE client SET nom = %s, email = %s WHERE id = %s",
-        (nom, email, id_client),
+        (data.nom, data.email, id_client),
     )
     conn.commit()
-    modifie = cursor.rowcount > 0  # False si l'id n'existe pas
+    modifie = cursor.rowcount > 0
     cursor.close()
     conn.close()
     return modifie
