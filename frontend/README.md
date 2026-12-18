@@ -23,7 +23,7 @@ Sans `VITE_API_URL`, les pages films, séances et réservations utilisent les do
 | Catalogue | `GET /cinemas`, `GET /cinemas/{id}`, `GET /films`, `GET /films/{id}`, `GET /films/{id}/seances` |
 | Séances et places | `GET /seances`, `GET /seances/{id}`, `GET /seances/{id}/places` |
 | Réservation | `POST /reservations` avec `{ "id_place": "…", "id_seance": "…" }`, `PATCH /reservations/{id}/confirmer`, `DELETE /reservations/{id}`, `GET /reservations/me` |
-| Administration | CRUD sous `/admin/films`, `/admin/cinemas`, `/admin/salles`, `/admin/places`, `/admin/seances`, `/admin/clients`; lecture/suppression sous `/admin/reservations` |
+| Administration | CRUD sous `/admin/films`, `/admin/cinemas`, `/admin/salles`, `/admin/places`, `/admin/seances`, `/admin/clients`; les modifications utilisent `PATCH`; lecture/suppression sous `/admin/reservations` |
 
 Les chemins sont préfixés par `VITE_API_PREFIX`. Le format des réponses reste à synchroniser avec les schémas publiés dans `/docs`. Le mapping des champs de l’API vers les modèles d’interface est regroupé dans `src/features/cinebook/api.ts`.
 
