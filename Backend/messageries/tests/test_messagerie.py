@@ -70,3 +70,28 @@ def test_notifications_uniquement_apres_enregistrement(session, monkeypatch):
         (creation.json()["id_message"], 12, Sender.user),
         (reponse.json()["id_message"], 12, Sender.admin),
     ]
+
+
+def test_jwt_commun_au_compte_et_aux_conversations(session, monkeypatch):
+    from Backend.main import app as application
+    from Backend.services import authentification_services as auth
+
+    client_data = {"id": 12, "nom": "Client", "email": "client@example.org", "role": "user"}
+    monkeypatch.setattr(auth, "authenticate_client", lambda email, password: client_data)
+    monkeypatch.setattr(routes, "envoyer_notification", lambda message: None)
+    monkeypatch.setitem(application.dependency_overrides, get_session, lambda: session)
+    client = TestClient(application)
+    url = "/api/conversations"
+    assert client.get(url + "?profil=admin").status_code == 401
+    login = client.post("/api/auth/login", json={"email": client_data["email"], "password": "test"})
+    token = login.json()["access_token"]
+    client.headers["Authorization"] = f"Bearer {token}"
+    assert client.get("/api/admin/salles").status_code == 403
+    creation = client.post(url, json={"content": "Bonjour"})
+    assert creation.status_code == 201
+    discussion = f"{url}/{creation.json()['conversation_id']}/messages"
+    admin = auth.create_token({"id": 3, "role": "admin"})
+    reponse = client.post(discussion, headers={"Authorization": f"Bearer {admin}"}, json={"content": "OK"})
+    assert reponse.status_code == 201
+    assert reponse.json()["id_utilisateur"] == 12
+    assert [m["sender"] for m in client.get(discussion).json()] == ["user", "admin"]

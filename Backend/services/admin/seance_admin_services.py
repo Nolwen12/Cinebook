@@ -1,5 +1,5 @@
-from database import get_connexion
-from shemas.seance import SeanceCreate, SeanceUpdate
+from Backend.database import get_connexion
+from Backend.shemas.seance import SeanceCreate, SeanceUpdate
 
 
 def read_all_seance():

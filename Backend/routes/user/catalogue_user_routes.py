@@ -1,16 +1,16 @@
 from fastapi import APIRouter, HTTPException
-from services.user import cinema_user_services as cinema_serv
-from services.user import film_user_services as film_serv
-from services.user import salle_user_services as salle_serv
-from services.user import place_user_services as place_serv
-from services.user import seance_user_services as seance_serv
-from services.user import reservation_user_services as reservation_serv
-from shemas.cinema import CinemaResponse
-from shemas.film import FilmResponse
-from shemas.salle import SalleResponse
-from shemas.place import PlaceResponse
-from shemas.seance import SeanceResponse
-from shemas.reservation import PlaceStatut
+from Backend.services.user import cinema_user_services as cinema_serv
+from Backend.services.user import film_user_services as film_serv
+from Backend.services.user import salle_user_services as salle_serv
+from Backend.services.user import place_user_services as place_serv
+from Backend.services.user import seance_user_services as seance_serv
+from Backend.services.user import reservation_user_services as reservation_serv
+from Backend.shemas.cinema import CinemaResponse
+from Backend.shemas.film import FilmResponse
+from Backend.shemas.salle import SalleResponse
+from Backend.shemas.place import PlaceResponse
+from Backend.shemas.seance import SeanceCatalogue
+from Backend.shemas.reservation import PlaceStatut
 
 # Catalogue en lecture seule, public pour l'instant.
 # Si l'équipe décide qu'il faut être connecté : dependencies=[Depends(get_current_user)]
@@ -45,7 +45,7 @@ def read_one_film(film_id: int):
     return film
 
 
-@router.get("/films/{film_id}/seances", response_model=list[SeanceResponse])
+@router.get("/films/{film_id}/seances", response_model=list[SeanceCatalogue])
 def read_seances_by_film(film_id: int):
     return seance_serv.read_seances_by_film(film_id)
 
@@ -79,12 +79,12 @@ def read_one_place(place_id: int):
 
 
 # ---------- Séances ----------
-@router.get("/seances", response_model=list[SeanceResponse])
+@router.get("/seances", response_model=list[SeanceCatalogue])
 def read_all_seance():
     return seance_serv.read_all_seance()
 
 
-@router.get("/seances/{seance_id}", response_model=SeanceResponse)
+@router.get("/seances/{seance_id}", response_model=SeanceCatalogue)
 def read_one_seance(seance_id: int):
     seance = seance_serv.read_seance(seance_id)
     if seance is None:

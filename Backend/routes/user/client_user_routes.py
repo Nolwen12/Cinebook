@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
-from mysql.connector import IntegrityError
-from services.authentification_services import get_current_user
-from services.user import client_user_services as serv
-from shemas.client import ClientUpdate, ClientResponse
+from pymysql.err import IntegrityError
+from Backend.services.authentification_services import get_current_user
+from Backend.services.admin import client_admin_services as serv
+from Backend.shemas.client import ClientUpdate, ClientResponse
 
 # Compte de l'utilisateur connecté : l'id vient toujours du token, jamais de l'URL
 router = APIRouter(prefix="/users/me", tags=["Compte"])
@@ -10,7 +10,7 @@ router = APIRouter(prefix="/users/me", tags=["Compte"])
 
 @router.get("", response_model=ClientResponse)
 def read_my_account(user: dict = Depends(get_current_user)):
-    client = serv.read_one_client(user["id"])
+    client = serv.read_client(user["id"])
     if client is None:
         raise HTTPException(404, "Client inconnu")
     return client

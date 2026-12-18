@@ -1,5 +1,5 @@
-from database import get_connexion
-from config import DUREE_HOLD_MINUTES
+from Backend.database import get_connexion
+from Backend.config import DUREE_HOLD_MINUTES
 
 def read_places_seance(id_seance: int):
     """Places de la salle de la séance, avec leur statut calculé :
@@ -12,7 +12,7 @@ def read_places_seance(id_seance: int):
         "SELECT p.id, p.numero, "
         "CASE "
         "  WHEN r.id IS NULL THEN 'libre' "
-        "  WHEN r.statut = 'hold' AND r.date_expiration < NOW() THEN 'libre' "
+        "  WHEN r.statut = 'hold' AND r.date_expiration <= NOW() THEN 'libre' "
         "  ELSE r.statut "
         "END AS statut "
         "FROM seance s "
@@ -35,43 +35,33 @@ def hold_place(id_client: int, id_place: int, id_seance: int):
     ou None si la place n'appartient pas à la salle de la séance (ou n'existe pas).
     Lève IntegrityError si la place est déjà prise (la route renvoie alors un 409)."""
     
-    conn = get_connexion()
-    cursor = conn.cursor()
+    with get_connexion() as conn, conn.cursor() as cursor:
+        # Verrouiller la place avant de remplacer un hold expiré, même en cas de demandes simultanées.
+        cursor.execute(
+            "SELECT id_salle FROM place WHERE id = %s FOR UPDATE", (id_place,)
+        )
+        place = cursor.fetchone()
+        if not place:
+            return None
+        cursor.execute(
+            "SELECT id FROM seance WHERE id = %s AND id_salle = %s",
+            (id_seance, place["id_salle"]),
+        )
+        if not cursor.fetchone():
+            return None
 
-
-    # La place doit appartenir à la salle de la séance
-    cursor.execute(
-        "SELECT s.id FROM seance s "
-        "JOIN place p ON p.id_salle = s.id_salle "
-        "WHERE s.id = %s AND p.id = %s",
-        (id_seance, id_place),
-    )
-    if cursor.fetchone() is None:
-        cursor.close()
-        conn.close()
-        return None
-
-
-    # Supprime le hold expiré de cette place, sinon il bloquerait l'insertion
-    cursor.execute(
-        "DELETE FROM reservation "
-        "WHERE id_place = %s AND id_seance = %s "
-        "AND statut = 'hold' AND date_expiration < NOW()",
-        (id_place, id_seance),
-    )
-
-
-    # La contrainte UNIQUE (id_place, id_seance) refuse le doublon
-    cursor.execute(
-        "INSERT INTO reservation (id_client, id_place, id_seance, statut, date_expiration) "
-        "VALUES (%s, %s, %s, 'hold', DATE_ADD(NOW(), INTERVAL %s MINUTE))",
-        (id_client, id_place, id_seance, DUREE_HOLD_MINUTES),
-    )
-    conn.commit()
-    new_id = cursor.lastrowid
-    cursor.close()
-    conn.close()
-    return new_id
+        cursor.execute(
+            "DELETE FROM reservation WHERE id_place = %s AND id_seance = %s "
+            "AND statut = 'hold' AND date_expiration <= NOW()",
+            (id_place, id_seance),
+        )
+        cursor.execute(
+            "INSERT INTO reservation (id_client, id_place, id_seance, statut, date_expiration) "
+            "VALUES (%s, %s, %s, 'hold', DATE_ADD(NOW(), INTERVAL %s MINUTE))",
+            (id_client, id_place, id_seance, DUREE_HOLD_MINUTES),
+        )
+        conn.commit()
+        return cursor.lastrowid
 
 
 def confirmer_reservation(id_reservation: int, id_client: int):
@@ -117,13 +107,14 @@ def read_reservations_client(id_client: int):
     cursor = conn.cursor()
     cursor.execute(
         "SELECT r.id, r.statut, r.date_expiration, "
-        "p.numero AS place, s.date_heure, s.prix, f.titre AS film "
+        "p.numero AS place, s.date_heure, s.prix, f.titre AS film, sa.nom AS salle_nom "
         "FROM reservation r "
         "JOIN place p ON p.id = r.id_place "
         "JOIN seance s ON s.id = r.id_seance "
+        "JOIN salle sa ON sa.id = s.id_salle "
         "JOIN film f ON f.id = s.id_film "
         "WHERE r.id_client = %s "
-        "AND NOT (r.statut = 'hold' AND r.date_expiration < NOW()) "
+        "AND NOT (r.statut = 'hold' AND r.date_expiration <= NOW()) "
         "ORDER BY s.date_heure",
         (id_client,),
     )
@@ -140,7 +131,7 @@ def liberer_holds_expires():
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "DELETE FROM reservation WHERE statut = 'hold' AND date_expiration < NOW()"
+        "DELETE FROM reservation WHERE statut = 'hold' AND date_expiration <= NOW()"
     )
     conn.commit()
     nb = cursor.rowcount

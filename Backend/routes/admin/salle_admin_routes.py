@@ -1,46 +1,49 @@
-from fastapi import APIRouter, HTTPException, Depends
-from mysql.connector import IntegrityError
-from services.admin import cinema_admin_services as serv
-from shemas.cinema import CinemaCreate, CinemaUpdate, CinemaResponse
-from services.authentification_services import require_admin
+from fastapi import APIRouter, Depends, HTTPException
+from pymysql.err import IntegrityError
 
-# Protection admin à ajouter plus tard : dependencies=[Depends(require_admin)]
-router = APIRouter(prefix="/admin/cinemas", tags=["Cinémas (admin)"], dependencies=[Depends(require_admin)])
+from Backend.services.admin import salle_admin_services as serv
+from Backend.services.authentification_services import require_admin
+from Backend.shemas.salle import SalleCreate, SalleResponse, SalleUpdate
 
-
-@router.get("", response_model=list[CinemaResponse])
-def read_all_cinema():
-    return serv.read_all_cinema()
+router = APIRouter(prefix="/admin/salles", tags=["Salles (admin)"], dependencies=[Depends(require_admin)])
 
 
-@router.get("/{cinema_id}", response_model=CinemaResponse)
-def read_one_cinema(cinema_id: int):
-    cinema = serv.read_cinema(cinema_id)
-    if cinema is None:
-        raise HTTPException(404, "Cinéma inconnu")
-    return cinema
+@router.get("", response_model=list[SalleResponse])
+def read_all_salle():
+    return serv.read_all_salle()
+
+
+@router.get("/{salle_id}", response_model=SalleResponse)
+def read_one_salle(salle_id: int):
+    salle = serv.read_salle(salle_id)
+    if salle is None:
+        raise HTTPException(404, "Salle inconnue")
+    return salle
 
 
 @router.post("", status_code=201)
-def create_cinema(cinema: CinemaCreate):
-    new_id = serv.create_cinema(cinema)
-    return {"id": new_id}
-
-
-@router.patch("/{cinema_id}")
-def update_cinema(cinema_id: int, cinema: CinemaUpdate):
-    modifie = serv.update_cinema(cinema_id, cinema)
-    if not modifie:
-        raise HTTPException(404, "Cinéma inconnu")
-    return {"message": "Cinéma modifié"}
-
-
-@router.delete("/{cinema_id}")
-def delete_cinema(cinema_id: int):
+def create_salle(salle: SalleCreate):
     try:
-        supprime = serv.delete_cinema(cinema_id)
-    except IntegrityError:
-        raise HTTPException(409, "Cinéma encore utilisé par des salles")
-    if not supprime:
-        raise HTTPException(404, "Cinéma inconnu")
-    return {"message": "Cinéma supprimé"}
+        return {"id": serv.create_salle(salle)}
+    except IntegrityError as exc:
+        raise HTTPException(409, "Cinéma inexistant") from exc
+
+
+@router.patch("/{salle_id}")
+def update_salle(salle_id: int, salle: SalleUpdate):
+    try:
+        if not serv.update_salle(salle_id, salle):
+            raise HTTPException(404, "Salle inconnue")
+    except IntegrityError as exc:
+        raise HTTPException(409, "Cinéma inexistant") from exc
+    return {"message": "Salle modifiée"}
+
+
+@router.delete("/{salle_id}")
+def delete_salle(salle_id: int):
+    try:
+        if not serv.delete_salle(salle_id):
+            raise HTTPException(404, "Salle inconnue")
+    except IntegrityError as exc:
+        raise HTTPException(409, "Salle encore utilisée par des places ou des séances") from exc
+    return {"message": "Salle supprimée"}

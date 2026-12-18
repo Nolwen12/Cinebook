@@ -1,22 +1,16 @@
 import pymysql
 from pymysql.cursors import DictCursor
 
-from config import (
-    DB_HOST,
-    DB_PORT,
-    DB_NAME,
-    DB_USER,
-    DB_PASSWORD
-)
+from pymysql.constants import CLIENT
+
+from Backend.config import database_url
 
 
 def get_connection():
+    url = database_url()
     return pymysql.connect(
-        host=DB_HOST,
-        port=DB_PORT,
-        database=DB_NAME,
-        user=DB_USER,
-        password=DB_PASSWORD,
+        **url.translate_connect_args(username="user"),
+        client_flag=CLIENT.FOUND_ROWS,
         cursorclass=DictCursor,
         charset="utf8mb4",
         autocommit=False,

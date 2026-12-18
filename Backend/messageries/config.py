@@ -1,11 +1,13 @@
 from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from Backend.config import ROOT
+
 
 class RabbitSettings(BaseSettings):
 
     model_config = SettingsConfigDict(
-        env_file=Path(__file__).with_name(".env"),
+        env_file=(Path(__file__).with_name(".env"), ROOT / ".env"),
         extra="ignore"
     )
 
@@ -15,6 +17,4 @@ class RabbitSettings(BaseSettings):
 
 
 class Settings(RabbitSettings):
-    database_url: str
-    database_host: str | None = None
     messagerie_demo: bool = False

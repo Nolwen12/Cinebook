@@ -5,10 +5,10 @@ import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-# A mettre dans Backend/config.py (SECRET_KEY idéalement lue depuis une variable d'environnement)
-from config import SECRET_KEY, ALGORITHM, TOKEN_EXPIRE_MINUTES
-from database import get_connexion
-from shemas.client import ClientCreate
+from Backend.config import SECRET_KEY, ALGORITHM, TOKEN_EXPIRE_MINUTES
+from Backend.database import get_connexion
+from Backend.services.admin.client_admin_services import create_client
+from Backend.shemas.client import ClientCreate
 
 security = HTTPBearer()
 
@@ -28,7 +28,7 @@ def read_client_by_email(email: str):
     """Client avec son hash (usage interne : ne jamais renvoyer ce dictionnaire tel quel)."""
     
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, nom, email, password_hash, role FROM client WHERE email = %s",
         (email,),
@@ -43,17 +43,7 @@ def register_client(data: ClientCreate):
     """Inscription. Le rôle n'est pas fourni : la base met 'user' par défaut.
     Lève IntegrityError si l'email existe déjà (la route renvoie alors un 409)."""
     
-    conn = get_connexion()
-    cursor = conn.cursor()
-    cursor.execute(
-        "INSERT INTO client (nom, email, password_hash) VALUES (%s, %s, %s)",
-        (data.nom, data.email, hash_password(data.password)),
-    )
-    conn.commit()
-    new_id = cursor.lastrowid
-    cursor.close()
-    conn.close()
-    return new_id
+    return create_client(data, hash_password(data.password))
 
 
 def authenticate_client(email: str, password: str):
@@ -80,9 +70,14 @@ def create_token(client: dict) -> str:
 def get_current_user(creds: HTTPAuthorizationCredentials = Depends(security)) -> dict:
     """Client connecté, lu dans le token : {"id": ..., "role": ...}"""
     try:
-        payload = jwt.decode(creds.credentials, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(
+            creds.credentials, SECRET_KEY, algorithms=[ALGORITHM],
+            options={"require": ["sub", "role", "exp"]},
+        )
+        if payload["role"] not in ("user", "admin"):
+            raise HTTPException(401, "Rôle invalide")
         return {"id": int(payload["sub"]), "role": payload["role"]}
-    except (jwt.PyJWTError, KeyError, ValueError):
+    except (jwt.PyJWTError, KeyError, TypeError, ValueError):
         raise HTTPException(401, "Token invalide ou expiré")
 
 

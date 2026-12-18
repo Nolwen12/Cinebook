@@ -1,3 +1,15 @@
 .env
 __pycache__/
 .venv/
+.env.*
+!.env.example
+**/.env.local
+**/node_modules/
+**/dist/
+**/.vite/
+**/*.tsbuildinfo
+**/vendor/
+**/var/cache/
+**/var/log/
+**/public/uploads/
+.DS_Store

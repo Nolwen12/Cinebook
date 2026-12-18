@@ -1,52 +1,41 @@
-import logging
-from importlib import import_module
-from importlib.util import find_spec
-
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from messageries.main import lifespan
-from messageries.routes import router as messagerie_router
+from Backend.messageries.main import lifespan
+from Backend.messageries.routes import router as messagerie_router
+from Backend.routes import auth_routes
+from Backend.routes.admin import (
+    cinema_admin_routes,
+    client_admin_routes,
+    film_admin_routes,
+    place_admin_routes,
+    reservation_admin_routes,
+    salle_admin_routes,
+    seance_admin_routes,
+)
+from Backend.routes.user import catalogue_user_routes, client_user_routes, reservation_user_routes
 
 
-
-app = FastAPI(
-    title="CineBook",
-    description="API de réservation de places de cinéma et de messagerie.",
-    version="1.0.0",
-    lifespan=lifespan,
+app = FastAPI(title="CineBook", version="1.0.0", lifespan=lifespan)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_headers=["Authorization", "Content-Type"],
 )
 
-app.include_router(messagerie_router)
-
-routes_admin = (
-    "client_admin_routes",
-    "film_admin_routes",
-    "salle_admin_routes",
-    "place_admin_routes",
-    "seance_admin_routes",
-    "cinema_admin_routes",
-    "reservation_admin_routes",
-)
-
-routes_user = (
-    "catalogue_user_routes",
-    "client_user_routes",
-    "reservation_user_routes",
-    "auth_routes",
-)
-
-
-def ajouter_routeur(module: str, prefix: str = "") -> None:
-    # Les modules arrivent séparément sur les branches de l'équipe.
-    if find_spec(module) is None:
-        logging.warning("Routeur CineBook absent : %s", module)
-        return
-
-    app.include_router(import_module(module).router, prefix=prefix)
-
-
-for nom in routes_admin:
-    ajouter_routeur(f"routes.admin.{nom}", prefix="/admin")
-
-for nom in routes_user:
-    ajouter_routeur(f"routes.user.{nom}")
+for router in (
+    auth_routes.router,
+    catalogue_user_routes.router,
+    client_user_routes.router,
+    reservation_user_routes.router,
+    cinema_admin_routes.router,
+    client_admin_routes.router,
+    film_admin_routes.router,
+    place_admin_routes.router,
+    reservation_admin_routes.router,
+    salle_admin_routes.router,
+    seance_admin_routes.router,
+    messagerie_router,
+):
+    app.include_router(router, prefix="/api")

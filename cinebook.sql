@@ -52,6 +52,17 @@ CREATE TABLE IF NOT EXISTS `client` (
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS `messages` (
+  `id_message` int NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  `id_utilisateur` int NOT NULL,
+  `conversation_id` varchar(36) NOT NULL,
+  `sender` enum('user','admin') NOT NULL,
+  `content` text NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX (`conversation_id`),
+  FOREIGN KEY (`id_utilisateur`) REFERENCES `client` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- --------------------------------------------------------
 
 --

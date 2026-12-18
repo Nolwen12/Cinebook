@@ -1,12 +1,9 @@
 from typing import Literal
 
 from pydantic import BaseModel
-from fastapi import HTTPException
-from fastapi.security import HTTPBearer
+from fastapi import Depends
 from Backend.messageries.models import Sender
-
-
-bearer = HTTPBearer(auto_error=False)
+from Backend.services.authentification_services import get_current_user as utilisateur_jwt
 
 
 class CurrentUser(BaseModel):
@@ -14,11 +11,8 @@ class CurrentUser(BaseModel):
     role: Sender
 
 
-def get_current_user() -> CurrentUser:
-    raise HTTPException(
-        status_code=503,
-        detail="Authentification en attente de configuration"
-    )
+def get_current_user(user: dict = Depends(utilisateur_jwt)) -> CurrentUser:
+    return CurrentUser(id_utilisateur=user["id"], role=user["role"])
 
 
 def get_demo_user(profil: Literal["client1", "client2", "admin"] = "client1") -> CurrentUser:

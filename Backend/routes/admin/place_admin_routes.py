@@ -1,10 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends
-from mysql.connector import IntegrityError
-from services.admin import place_admin_services as serv
-from shemas.place import PlaceCreate, PlaceUpdate, PlaceResponse
-from services.authentification_services import require_admin
+from pymysql.err import IntegrityError
+from Backend.services.admin import place_admin_services as serv
+from Backend.shemas.place import PlaceCreate, PlaceUpdate, PlaceResponse
+from Backend.services.authentification_services import require_admin
 
-# Protection admin à ajouter plus tard : dependencies=[Depends(require_admin)]
 router = APIRouter(prefix="/admin/places", tags=["Places (admin)"], dependencies=[Depends(require_admin)])
 
 

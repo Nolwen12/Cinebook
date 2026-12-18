@@ -41,6 +41,8 @@ def _enregistrer_message(
     session.refresh(message)
 
     return message
+
+
 def lire_messages(
     session: Session,
     conversation_id: str,
@@ -68,6 +70,8 @@ def lire_messages(
         raise ValueError("Conversation introuvable")
 
     return list(messages)
+
+
 def lister_conversations(
     session: Session,
     id_utilisateur: int,

@@ -1,10 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends
-from services.admin import reservation_admin_services as serv
-from services.user import reservation_user_services as user_serv
-from shemas.reservation import ReservationResponse
-from services.authentification_services import require_admin
+from Backend.services.admin import reservation_admin_services as serv
+from Backend.services.user import reservation_user_services as user_serv
+from Backend.shemas.reservation import ReservationResponse
+from Backend.services.authentification_services import require_admin
 
-# Protection admin à ajouter plus tard : dependencies=[Depends(require_admin)]
 router = APIRouter(prefix="/admin/reservations", tags=["Réservations (admin)"], dependencies=[Depends(require_admin)])
 
 

@@ -1,7 +1,7 @@
 from fastapi import APIRouter, HTTPException
-from mysql.connector import IntegrityError
-from services import authentification_services as auth_serv
-from shemas.client import ClientCreate, LoginRequest, TokenResponse  # LoginRequest et TokenResponse sont à ajouter
+from pymysql.err import IntegrityError
+from Backend.services import authentification_services as auth_serv
+from Backend.shemas.client import ClientCreate, LoginRequest, TokenResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentification"])
 

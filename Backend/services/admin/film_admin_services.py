@@ -1,5 +1,5 @@
-from database import get_connexion
-from shemas.film import FilmCreate, FilmUpdate
+from Backend.database import get_connexion
+from Backend.shemas.film import FilmCreate, FilmUpdate
 
 
 def read_all_film():

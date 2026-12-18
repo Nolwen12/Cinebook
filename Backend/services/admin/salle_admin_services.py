@@ -1,5 +1,5 @@
-from database import get_connexion
-from shemas.salle import SalleCreate, SalleUpdate
+from Backend.database import get_connexion
+from Backend.shemas.salle import SalleCreate, SalleUpdate
 
 
 def read_all_salle():

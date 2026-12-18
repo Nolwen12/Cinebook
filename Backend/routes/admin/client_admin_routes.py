@@ -1,10 +1,9 @@
 from fastapi import APIRouter, HTTPException, Depends
-from mysql.connector import IntegrityError
-from services.admin import client_admin_services as serv
-from shemas.client import ClientUpdate, ClientResponse
-from services.authentification_services import require_admin
+from pymysql.err import IntegrityError
+from Backend.services.admin import client_admin_services as serv
+from Backend.shemas.client import ClientUpdate, ClientResponse
+from Backend.services.authentification_services import require_admin
 
-# Protection admin à ajouter plus tard : dependencies=[Depends(require_admin)]
 router = APIRouter(prefix="/admin/clients", tags=["Clients (admin)"], dependencies=[Depends(require_admin)])
 
 

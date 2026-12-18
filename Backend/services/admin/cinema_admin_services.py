@@ -1,5 +1,5 @@
-from database import get_connexion
-from shemas.cinema import CinemaCreate, CinemaUpdate
+from Backend.database import get_connexion
+from Backend.shemas.cinema import CinemaCreate, CinemaUpdate
 
 
 def read_all_cinema():

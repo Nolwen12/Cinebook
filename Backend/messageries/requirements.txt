@@ -4,6 +4,10 @@ sqlmodel
 pymysql
 pydantic-settings
 pika
-python-jose[cryptography]
+cryptography
+PyJWT>=2.8,<3
+bcrypt>=4
+email-validator
+python-dotenv
 pytest
 httpx

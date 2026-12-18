@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
-from mysql.connector import IntegrityError
-from services.authentification_services import get_current_user
-from services.user import reservation_user_services as serv
-from shemas.reservation import ReservationCreate, ReservationDetail  # ReservationDetail est à ajouter
+from pymysql.err import IntegrityError
+from Backend.services.authentification_services import get_current_user
+from Backend.services.user import reservation_user_services as serv
+from Backend.shemas.reservation import ReservationCreate, ReservationDetail
 
 # Toutes ces routes exigent d'être connecté : l'id du client vient du token
 router = APIRouter(prefix="/reservations", tags=["Réservations"])
@@ -12,8 +12,10 @@ router = APIRouter(prefix="/reservations", tags=["Réservations"])
 def post_hold(data: ReservationCreate, user: dict = Depends(get_current_user)):
     try:
         new_id = serv.hold_place(user["id"], data.id_place, data.id_seance)
-    except IntegrityError:
-        raise HTTPException(409, "Place déjà prise")
+    except IntegrityError as exc:
+        if exc.args[0] != 1062:
+            raise
+        raise HTTPException(409, "Place déjà prise") from exc
     if new_id is None:
         raise HTTPException(404, "Place ou séance introuvable")
     return {"id": new_id}

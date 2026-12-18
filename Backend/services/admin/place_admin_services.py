@@ -1,5 +1,5 @@
-from database import get_connexion
-from shemas.place import PlaceCreate, PlaceUpdate
+from Backend.database import get_connexion
+from Backend.shemas.place import PlaceCreate, PlaceUpdate
 
 
 def read_all_place():

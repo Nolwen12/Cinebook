@@ -26,3 +26,8 @@ class SeanceResponse(SeanceCreate):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class SeanceCatalogue(SeanceResponse):
+    id_cinema: int
+    salle_nom: str

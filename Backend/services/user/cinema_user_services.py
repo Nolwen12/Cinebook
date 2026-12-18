@@ -1,4 +1,4 @@
-from database import get_connexion
+from Backend.database import get_connexion
 
 def read_all_cinema():
     conn = get_connexion()

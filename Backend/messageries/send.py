@@ -1,5 +1,6 @@
 import pika
 import json
+import logging
 from uuid import uuid4
 
 from Backend.messageries.config import RabbitSettings
@@ -9,8 +10,13 @@ settings = RabbitSettings()
 
 
 def envoyer_notification(message: Message):
+    try:
+        publier(message)
+    except pika.exceptions.AMQPError:
+        logging.exception("Message %s enregistré, notification non envoyée", message.id_message)
 
-    # Connexion avec mon serveur RabbitMQ
+
+def publier(message: Message):
     connection = pika.BlockingConnection(
         pika.ConnectionParameters(
             host=settings.rabbitmq_host,

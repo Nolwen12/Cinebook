@@ -1,8 +1,8 @@
 from fastapi import APIRouter, HTTPException, Depends
-from mysql.connector import IntegrityError
-from services.admin import film_admin_services as serv
-from shemas.film import FilmCreate, FilmUpdate, FilmResponse
-from services.authentification_services import require_admin
+from pymysql.err import IntegrityError
+from Backend.services.admin import film_admin_services as serv
+from Backend.shemas.film import FilmCreate, FilmUpdate, FilmResponse
+from Backend.services.authentification_services import require_admin
 
 router = APIRouter(prefix="/admin/films", tags=["Films (admin)"], dependencies=[Depends(require_admin)])
 

@@ -35,6 +35,7 @@ class ReservationDetail(BaseModel):
     statut: Literal["hold", "confirmed"]
     date_expiration: Optional[datetime] = None
     place: str
+    salle_nom: str
     date_heure: datetime
     prix: Decimal  # même type que dans shemas/seance.py
     film: str

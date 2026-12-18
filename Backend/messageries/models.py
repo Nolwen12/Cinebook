@@ -26,7 +26,7 @@ class Message(SQLModel, table=True):
 
 
 class MessageCreate(SQLModel):
-    content: str = Field(min_length=1)
+    content: str = Field(min_length=1, max_length=16000)
 
 
 class MessageRead(SQLModel):
