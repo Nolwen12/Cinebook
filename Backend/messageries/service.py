@@ -1,6 +1,6 @@
 from uuid import uuid4
 from sqlmodel import Session, select
-from messageries.models import Message, MessageCreate, Sender
+from Backend.messageries.models import Message, MessageCreate, Sender
 
 
 def creer_conversation(session: Session, id_utilisateur: int, data: MessageCreate):

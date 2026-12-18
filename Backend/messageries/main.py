@@ -1,9 +1,9 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
-from messageries.database import engine, settings
-from messageries.models import Message
-from messageries.routes import router
+from Backend.messageries.database import engine, settings
+from Backend.messageries.models import Message
+from Backend.messageries.routes import router
 
 
 @asynccontextmanager

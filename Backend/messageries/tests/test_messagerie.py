@@ -4,11 +4,11 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session, SQLModel, create_engine, select
 from sqlmodel.pool import StaticPool
 
-from messageries import routes
-from messageries.auth import CurrentUser, get_current_user
-from messageries.database import get_session
-from messageries.models import Message, MessageCreate, Sender
-from messageries.service import creer_conversation, repondre
+from Backend.messageries import routes
+from Backend.messageries.auth import CurrentUser, get_current_user
+from Backend.messageries.database import get_session
+from Backend.messageries.models import Message, MessageCreate, Sender
+from Backend.messageries.service import creer_conversation, repondre
 
 
 @pytest.fixture

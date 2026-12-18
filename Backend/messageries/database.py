@@ -1,7 +1,7 @@
 from sqlalchemy.engine import make_url
 from sqlmodel import Session, create_engine
 from sqlmodel.pool import StaticPool
-from messageries.config import Settings
+from Backend.messageries.config import Settings
 
 
 settings = Settings()

@@ -2,7 +2,7 @@ from database import get_connexion
 
 def read_all_salle():
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT id, nom, id_cinema FROM salle")
     salles = cursor.fetchall()
     cursor.close()
@@ -12,7 +12,7 @@ def read_all_salle():
 
 def read_salle(id_salle: int):
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, nom, id_cinema FROM salle WHERE id = %s", (id_salle,)
     )

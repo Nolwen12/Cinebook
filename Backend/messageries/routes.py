@@ -1,11 +1,11 @@
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlmodel import Session
 
-from messageries.database import get_session, settings
-from messageries.models import MessageCreate, MessageRead, Sender
-from messageries.auth import CurrentUser, get_current_user, get_demo_user
-from messageries import service
-from messageries.send import envoyer_notification
+from Backend.messageries.database import get_session, settings
+from Backend.messageries.models import MessageCreate, MessageRead, Sender
+from Backend.messageries.auth import CurrentUser, get_current_user, get_demo_user
+from Backend.messageries import service
+from Backend.messageries.send import envoyer_notification
 
 
 utilisateur = get_demo_user if settings.messagerie_demo else get_current_user

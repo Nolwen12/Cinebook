@@ -4,7 +4,7 @@ from shemas.salle import SalleCreate, SalleUpdate
 
 def read_all_salle():
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT id, nom, id_cinema FROM salle")
     salles = cursor.fetchall()
     cursor.close()
@@ -14,7 +14,7 @@ def read_all_salle():
 
 def read_salle(id_salle: int):
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, nom, id_cinema FROM salle WHERE id = %s", (id_salle,)
     )
@@ -26,7 +26,7 @@ def read_salle(id_salle: int):
 
 def read_salles_by_cinema(id_cinema: int):
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, nom, id_cinema FROM salle WHERE id_cinema = %s", (id_cinema,)
     )

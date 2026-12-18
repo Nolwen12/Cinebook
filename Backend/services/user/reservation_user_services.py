@@ -1,14 +1,12 @@
 from database import get_connexion
-
-# Durée d'un hold en minutes : à déplacer dans config.py
-DUREE_HOLD_MINUTES = 5
+from config import DUREE_HOLD_MINUTES
 
 def read_places_seance(id_seance: int):
     """Places de la salle de la séance, avec leur statut : libre, hold ou confirmed.
     Un hold expiré est considéré comme libre."""
     
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT p.id, p.numero, "
         "CASE "
@@ -115,7 +113,7 @@ def read_reservations_client(id_client: int):
     """Réservations du client (sans les holds expirés), avec film, date et place."""
     
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT r.id, r.statut, r.date_expiration, "
         "p.numero AS place, s.date_heure, s.prix, f.titre AS film "

@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 from fastapi import HTTPException
 from fastapi.security import HTTPBearer
-from messageries.models import Sender
+from Backend.messageries.models import Sender
 
 
 bearer = HTTPBearer(auto_error=False)

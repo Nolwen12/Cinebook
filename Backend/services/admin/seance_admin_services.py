@@ -4,7 +4,7 @@ from shemas.seance import SeanceCreate, SeanceUpdate
 
 def read_all_seance():
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT id, date_heure, prix, id_film, id_salle FROM seance")
     seances = cursor.fetchall()
     cursor.close()
@@ -14,7 +14,7 @@ def read_all_seance():
 
 def read_seance(id_seance: int):
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, date_heure, prix, id_film, id_salle FROM seance WHERE id = %s",
         (id_seance,),
@@ -27,7 +27,7 @@ def read_seance(id_seance: int):
 
 def read_seances_by_film(id_film: int):
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, date_heure, prix, id_film, id_salle FROM seance "
         "WHERE id_film = %s ORDER BY date_heure",

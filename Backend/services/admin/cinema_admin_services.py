@@ -4,7 +4,7 @@ from shemas.cinema import CinemaCreate, CinemaUpdate
 
 def read_all_cinema():
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute("SELECT id, nom, adresse FROM cinema")
     cinemas = cursor.fetchall()
     cursor.close()
@@ -14,7 +14,7 @@ def read_all_cinema():
 
 def read_cinema(id_cinema: int):
     conn = get_connexion()
-    cursor = conn.cursor(dictionary=True)
+    cursor = conn.cursor()
     cursor.execute(
         "SELECT id, nom, adresse FROM cinema WHERE id = %s", (id_cinema,)
     )

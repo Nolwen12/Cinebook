@@ -24,6 +24,7 @@ def get_connection():
     )
 
 
+
 def get_db():
     connection = get_connection()
 
@@ -34,3 +35,5 @@ def get_db():
         raise
     finally:
         connection.close()
+
+get_connexion = get_connection

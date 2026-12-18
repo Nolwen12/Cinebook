@@ -1,7 +1,7 @@
 import pika
 import json
 
-from messageries.config import RabbitSettings
+from Backend.messageries.config import RabbitSettings
 
 settings = RabbitSettings()
 

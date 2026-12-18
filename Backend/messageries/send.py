@@ -2,8 +2,8 @@ import pika
 import json
 from uuid import uuid4
 
-from messageries.config import RabbitSettings
-from messageries.models import Message
+from Backend.messageries.config import RabbitSettings
+from Backend.messageries.models import Message
 
 settings = RabbitSettings()
 
