@@ -77,7 +77,20 @@ Quand tu as terminé, tu peux arrêter les trois services sans supprimer les don
 docker compose -f docker_compose.yaml down
 ```
 
-## Lancer avec Python
+## Lancer l'API générale de CineBook
+
+Depuis la racine, avec MySQL démarré et la messagerie configurée :
+
+```powershell
+python -m uvicorn main:app --reload
+```
+
+Le [serveur général](../main.py) regroupe les routes dans [Swagger](http://127.0.0.1:8000/docs).
+Chaque module prévu dans `routes/admin` et `routes/user` doit exposer un `APIRouter` nommé `router`.
+Le serveur ajoute déjà `/admin` aux routes d'administration. Il attend `auth_routes.py` dans `routes/user`.
+Au démarrage, il signale les modules absents et charge les autres.
+
+## Lancer la messagerie seule avec Python
 
 Si tu préfères lancer l'API sur ta machine, active ton environnement virtuel, installe les dépendances et démarre le serveur :
 

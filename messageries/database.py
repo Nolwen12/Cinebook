@@ -5,7 +5,7 @@ from messageries.config import Settings
 
 
 settings = Settings()
-if settings.messagerie_demo and settings.database_url == "sqlite://":
+if settings.messagerie_demo and settings.database_url == "sqlite://": 
     # Les requêtes FastAPI doivent partager la même base en mémoire.
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
 else:
