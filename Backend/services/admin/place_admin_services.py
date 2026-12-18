@@ -1,5 +1,5 @@
 from database import get_connexion
-from models.place_models import PlaceCreate, PlaceUpdate
+from shemas.place import PlaceCreate, PlaceUpdate
 
 
 def read_all_place():
@@ -56,7 +56,7 @@ def update_place(id_place: int, data: PlaceUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE place SET numero = %s, id_salle = %s WHERE id = %s",
+        "UPDATE place SET numero = COALESCE(%s, numero), id_salle = COALESCE(%s, id_salle) WHERE id = %s",
         (data.numero, data.id_salle, id_place),
     )
     conn.commit()

@@ -1,5 +1,5 @@
 from database import get_connexion
-from models.client_models import ClientCreate, ClientUpdate
+from shemas.client import ClientCreate, ClientUpdate
 
 def read_all_client():
     conn = get_connexion()
@@ -41,7 +41,8 @@ def update_client(id_client: int, data: ClientUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE client SET nom = %s, email = %s WHERE id = %s",
+        "UPDATE client SET nom = COAMESCE(%s, nom)" 
+        "email = COAMESCE(%s, email) WHERE id = %s",
         (data.nom, data.email, id_client),
     )
     conn.commit()

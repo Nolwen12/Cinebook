@@ -1,5 +1,5 @@
 from database import get_connexion
-from models.film_models import FilmCreate, FilmUpdate
+from shemas.film import FilmCreate, FilmUpdate
 
 
 def read_all_film():
@@ -40,10 +40,12 @@ def update_film(film_id: int, data: FilmUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE film SET titre = %s, description = %s, duree = %s WHERE id = %s",
+        "UPDATE film SET titre = COALESCE(%s, titre), "
+        "description = COALESCE(%s, description), "
+        "duree = COALESCE(%s, duree) WHERE id = %s",
         (data.titre, data.description, data.duree, film_id),
     )
-    conn.commit
+    conn.commit()
     modifie = cursor.rowcount > 0
     cursor.close()
     conn.close()

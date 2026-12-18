@@ -1,5 +1,5 @@
 from database import get_connexion
-from models.cinema_models import CinemaCreate, CinemaUpdate
+from shemas.cinema import CinemaCreate, CinemaUpdate
 
 
 def read_all_cinema():
@@ -42,7 +42,7 @@ def update_cinema(id_cinema: int, data: CinemaUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE cinema SET nom = %s, adresse = %s WHERE id = %s",
+        "UPDATE cinema SET nom = COALESCE(%s, nom), adresse = COALESCE(%s, adresse) WHERE id = %s",
         (data.nom, data.adresse, id_cinema),
     )
     conn.commit()

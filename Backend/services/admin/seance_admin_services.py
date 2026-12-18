@@ -1,5 +1,5 @@
 from database import get_connexion
-from models.seance_models import SeanceCreate, SeanceUpdate
+from shemas.seance import SeanceCreate, SeanceUpdate
 
 
 def read_all_seance():
@@ -59,8 +59,8 @@ def update_seance(id_seance: int, data: SeanceUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE seance SET date_heure = %s, prix = %s, id_film = %s, id_salle = %s "
-        "WHERE id = %s",
+        "UPDATE seance SET date_heure = COALESCE(%s, date_heure), prix = COALESCE(%s, prix), "
+        "id_film = COALESCE(%s, id_film), id_salle = COALESCE(%s, id_salle) WHERE id = %s",
         (data.date_heure, data.prix, data.id_film, data.id_salle, id_seance),
     )
     conn.commit()

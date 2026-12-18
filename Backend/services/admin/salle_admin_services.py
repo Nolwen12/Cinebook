@@ -1,5 +1,5 @@
 from database import get_connexion
-from models.salle_models import SalleCreate, SalleUpdate
+from shemas.salle import SalleCreate, SalleUpdate
 
 
 def read_all_salle():
@@ -55,7 +55,7 @@ def update_salle(id_salle: int, data: SalleUpdate):
     conn = get_connexion()
     cursor = conn.cursor()
     cursor.execute(
-        "UPDATE salle SET nom = %s, id_cinema = %s WHERE id = %s",
+        "UPDATE salle SET nom = COALESCE(%s, nom), id_cinema = COALESCE(%s, id_cinema) WHERE id = %s",
         (data.nom, data.id_cinema, id_salle),
     )
     conn.commit()
