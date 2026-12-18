@@ -2,8 +2,9 @@ from database import get_connexion
 from config import DUREE_HOLD_MINUTES
 
 def read_places_seance(id_seance: int):
-    """Places de la salle de la séance, avec leur statut : libre, hold ou confirmed.
-    Un hold expiré est considéré comme libre."""
+    """Places de la salle de la séance, avec leur statut calculé :
+    libre, hold ou confirmed. 'libre' n'existe pas dans la base : c'est le cas
+    d'une place sans réservation, ou dont le hold a expiré."""
     
     conn = get_connexion()
     cursor = conn.cursor()

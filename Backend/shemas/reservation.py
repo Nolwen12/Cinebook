@@ -7,8 +7,8 @@ class ReservationCreate(BaseModel):
     id_seance: int = Field(gt=0)
 
 
-class ReservationUpdate(BaseModel):
-    statut: Literal["hold", "confirmed"]
+# class ReservationUpdate(BaseModel):
+#     statut: Literal["hold", "confirmed"]
 
 
 class ReservationResponse(BaseModel):
@@ -21,3 +21,20 @@ class ReservationResponse(BaseModel):
     statut: Literal["hold", "confirmed"]
     date_creation: Optional[datetime] = None
     date_expiration: Optional[datetime] = None
+
+class PlaceStatut(BaseModel):
+    id: int
+    numero: str
+    statut: Literal["libre", "hold", "confirmed"]
+
+from decimal import Decimal
+
+
+class ReservationDetail(BaseModel):
+    id: int
+    statut: Literal["hold", "confirmed"]
+    date_expiration: Optional[datetime] = None
+    place: str
+    date_heure: datetime
+    prix: Decimal  # même type que dans shemas/seance.py
+    film: str

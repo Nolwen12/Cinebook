@@ -4,7 +4,7 @@ from typing import Optional
 class ClientCreate(BaseModel):
     nom: str
     email: EmailStr
-    password: str
+    password: str = Field(min_length=8, max_length=72)
 
 
 class ClientUpdate(BaseModel):
@@ -17,3 +17,11 @@ class ClientResponse(BaseModel):
     nom: str
     email: EmailStr
     role: str
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
