@@ -1,0 +1,26 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: cinebook
+      MYSQL_USER: cinebook
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "127.0.0.1:3308:3306"
+      - "${TAILSCALE_IP}:3308:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./cinebook.sql:/docker-entrypoint-initdb.d/cinebook.sql:ro
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - mysql
+
+volumes:
+  mysql_data:
